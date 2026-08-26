@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRAFTO Bank Enterprise System</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+background:#f4f8ff;
+}
+
+.login-page{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#0a3d91,#3fa9ff,#ffffff);
+}
+
+.login-box{
+background:white;
+padding:30px;
+width:350px;
+border-radius:15px;
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+text-align:center;
+}
+
+.login-box h1{
+color:#0a3d91;
+margin-bottom:20px;
+}
+
+.login-box input{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:8px;
+}
+
+.login-box button{
+width:100%;
+padding:12px;
+border:none;
+background:#0a3d91;
+color:white;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.login-info{
+margin-top:15px;
+font-size:12px;
+color:#666;
+}
+
+.dashboard{
+display:none;
+}
+
+.topbar{
+background:#0a3d91;
+color:white;
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.container{
+display:flex;
+height:calc(100vh - 60px);
+}
+
+.sidebar{
+width:250px;
+background:#15274d;
+color:white;
+overflow:auto;
+}
+
+.sidebar button{
+width:100%;
+padding:15px;
+border:none;
+background:none;
+color:white;
+text-align:left;
+cursor:pointer;
+border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+.sidebar button:hover{
+background:#26457f;
+}
+
+.content{
+flex:1;
+padding:20px;
+overflow:auto;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:12px;
+margin-bottom:15px;
+box-shadow:0 4px 10px rgba(0,0,0,.08);
+}
+
+.card h3{
+margin-bottom:10px;
+color:#0a3d91;
+}
+
+input,select{
+padding:10px;
+width:100%;
+margin:5px 0;
+border:1px solid #ccc;
+border-radius:6px;
+}
+
+.action-btn{
+padding:10px 20px;
+background:#0a3d91;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+margin-top:10px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:white;
+}
+
+table th,table td{
+padding:10px;
+border:1px solid #ddd;
+text-align:left;
+}
+
+.manager-only{
+display:none;
+}
+
+.badge{
+background:#0a3d91;
+color:white;
+padding:5px 10px;
+border-radius:20px;
+font-size:12px;
+}
+
+.customer-card{
+display:flex;
+gap:20px;
+align-items:center;
+}
+
+.customer-photo{
+width:100px;
+height:100px;
+border-radius:50%;
+background:#ddd;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:40px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-page" id="loginPage">
+
+<div class="login-box">
+<h1>🏦 CRAFTO Bank</h1>
+
+<input type="text" id="userid" placeholder="Enter Login Code">
+
+<button onclick="login()">Login</button>
+
+<div class="login-info">
+Employee Login : <b>CM123</b><br>
+Manager Login : <b>KJC57</b>
+</div>
+
+</div>
+</div>
+
+<div class="dashboard" id="dashboard">
+
+<div class="topbar">
+<h2>CRAFTO Bank Enterprise Dashboard</h2>
+
+<div>
+<span class="badge" id="roleBadge"></span>
+<button class="action-btn" onclick="logout()">Logout</button>
+</div>
+</div>
+
+<div class="container">
+
+<div class="sidebar">
+
+<button onclick="showSection('home')">🏠 Dashboard</button>
+<button onclick="showSection('customer')">👤 Customer Center</button>
+<button onclick="showSection('account')">💰 Account Center</button>
+<button onclick="showSection('transaction')">🔄 Transactions</button>
+<button onclick="showSection('loan')">🏡 Loan Center</button>
+<button onclick="showSection('kyc')">📋 KYC & Compliance</button>
+<button onclick="showSection('history')">📜 Customer History</button>
+
+<button class="manager-only" onclick="showSection('employee')">
+👨‍💼 Employee Management
+</button>
+
+<button class="manager-only" onclick="showSection('audit')">
+🛡 Audit Logs
+</button>
+
+<button class="manager-only" onclick="showSection('reports')">
+📊 Reports
+</button>
+
+</div>
+
+<div class="content" id="content">
+
+</div>
+
+</div>
+</div>
+
+<script>
+
+let role="";
+
+const customers=[
+{
+code:"CRB00001",
+name:"Rahul Kumar",
+account:"1000000001",
+balance:250000,
+profit:12000,
+loss:2000,
+kyc:"Verified"
+}
+];
+
+function login(){
+
+const user=document.getElementById("userid").value;
+
+if(user==="CM123"){
+role="Employee";
+startDashboard();
+}
+else if(user==="KJC57"){
+role="Manager";
+startDashboard();
+}
+else{
+alert("Invalid Login");
+}
+
+}
+
+function startDashboard(){
+
+document.getElementById("loginPage").style.display="none";
+document.getElementById("dashboard").style.display="block";
+
+document.getElementById("roleBadge").innerText=role;
+
+if(role==="Manager"){
+document.querySelectorAll(".manager-only")
+.forEach(el=>el.style.display="block");
+}
+
+showSection("home");
+}
+
+function logout(){
+location.reload();
+}
+
+function showSection(section){
+
+const content=document.getElementById("content");
+
+if(section==="home"){
+content.innerHTML=`
+<div class="card">
+<h3>Welcome ${role}</h3>
+<p>CRAFTO Bank Enterprise Management System</p>
+</div>
+
+<div class="card">
+<h3>System Overview</h3>
+<p>Total Customers: ${customers.length}</p>
+<p>Total Accounts: ${customers.length}</p>
+<p>Bank Status: Active</p>
+</div>
+`;
+}
+
+if(section==="customer"){
+content.innerHTML=`
+
+<div class="card">
+<h3>Add Customer</h3>
+
+<input id="cname" placeholder="Customer Name">
+<input id="ccode" placeholder="Customer Code">
+<input id="cbalance" placeholder="Opening Balance">
+
+<button class="action-btn" onclick="addCustomer()">
+Create Customer
+</button>
+
+</div>
+
+<div class="card">
+<h3>Search Customer</h3>
+
+<input id="searchCode"
+placeholder="Enter Customer Code">
+
+<button class="action-btn"
+onclick="searchCustomer()">
+Search
+</button>
+
+<div id="searchResult"></div>
+
+</div>
+`;
+}
+
+if(section==="account"){
+content.innerHTML=`
+<div class="card">
+<h3>Account Management</h3>
+
+<table>
+<tr>
+<th>Account Type</th>
+<th>Status</th>
+</tr>
+
+<tr>
+<td>Savings</td>
+<td>Active</td>
+</tr>
+
+<tr>
+<td>Current</td>
+<td>Available</td>
+</tr>
+
+<tr>
+<td>Fixed Deposit</td>
+<td>Available</td>
+</tr>
+
+</table>
+</div>
+`;
+}
+
+if(section==="transaction"){
+content.innerHTML=`
+<div class="card">
+<h3>Transaction Center</h3>
+
+<input placeholder="Customer Code">
+<input placeholder="Amount">
+
+<select>
+<option>Deposit</option>
+<option>Withdraw</option>
+<option>Transfer</option>
+</select>
+
+<button class="action-btn">
+Submit Transaction
+</button>
+
+</div>
+`;
+}
+
+if(section==="loan"){
+content.innerHTML=`
+<div class="card">
+<h3>Loan Center</h3>
+
+<ul>
+<li>Personal Loan</li>
+<li>Home Loan</li>
+<li>Business Loan</li>
+<li>Education Loan</li>
+</ul>
+
+<button class="action-btn">
+Apply Loan
+</button>
+
+</div>
+`;
+}
+
+if(section==="kyc"){
+content.innerHTML=`
+<div class="card">
+<h3>KYC & Compliance</h3>
+
+<ul>
+<li>Aadhaar Verification</li>
+<li>PAN Verification</li>
+<li>AML Check</li>
+<li>Fraud Monitoring</li>
+</ul>
+
+</div>
+`;
+}
+
+if(section==="history"){
+content.innerHTML=`
+<div class="card">
+<h3>Customer History Lookup</h3>
+
+<p>Use Customer Code to view complete history.</p>
+</div>
+`;
+}
+
+if(section==="employee"){
+content.innerHTML=`
+<div class="card">
+<h3>Employee Management</h3>
+
+<table>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Role</th>
+</tr>
+
+<tr>
+<td>EMP001</td>
+<td>John</td>
+<td>Teller</td>
+</tr>
+
+<tr>
+<td>EMP002</td>
+<td>David</td>
+<td>Officer</td>
+</tr>
+
+</table>
+
+</div>
+`;
+}
+
+if(section==="audit"){
+content.innerHTML=`
+<div class="card">
+<h3>Audit Logs</h3>
+
+<table>
+<tr>
+<th>User</th>
+<th>Action</th>
+<th>Date</th>
+</tr>
+
+<tr>
+<td>Manager</td>
+<td>Loan Approved</td>
+<td>Today</td>
+</tr>
+
+<tr>
+<td>Employee</td>
+<td>Customer Created</td>
+<td>Today</td>
+</tr>
+
+</table>
+
+</div>
+`;
+}
+
+if(section==="reports"){
+content.innerHTML=`
+<div class="card">
+<h3>Branch Reports</h3>
+
+<p>Total Deposits: ₹10,00,000</p>
+<p>Total Loans: ₹5,00,000</p>
+<p>Net Profit: ₹2,00,000</p>
+
+</div>
+`;
+}
+
+}
+
+function addCustomer(){
+
+const name=document.getElementById("cname").value;
+const code=document.getElementById("ccode").value;
+const balance=document.getElementById("cbalance").value;
+
+customers.push({
+name,
+code,
+account:Date.now(),
+balance,
+profit:0,
+loss:0,
+kyc:"Pending"
+});
+
+alert("Customer Created Successfully");
+}
+
+function searchCustomer(){
+
+const code=document.getElementById("searchCode").value;
+
+const customer=customers.find(
+c=>c.code===code
+);
+
+const result=document.getElementById("searchResult");
+
+if(customer){
+
+result.innerHTML=`
+
+<div class="card">
+
+<div class="customer-card">
+
+<div class="customer-photo">👤</div>
+
+<div>
+
+<h3>${customer.name}</h3>
+
+<p><b>Customer Code:</b> ${customer.code}</p>
+
+<p><b>Account:</b> ${customer.account}</p>
+
+<p><b>Balance:</b> ₹${customer.balance}</p>
+
+<p><b>Profit:</b> ₹${customer.profit}</p>
+
+<p><b>Loss:</b> ₹${customer.loss}</p>
+
+<p><b>KYC:</b> ${customer.kyc}</p>
+
+</div>
+
+</div>
+
+</div>
+`;
+
+}else{
+result.innerHTML=
+"<p style='color:red'>Customer Not Found</p>";
+}
+
+}
+</script>
+
+</body>
+</html>
